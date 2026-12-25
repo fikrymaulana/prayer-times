@@ -82,3 +82,11 @@ The app is written in Kotlin with no runtime libraries. The code is in `app/src/
 | `MainActivity.kt` | Both screens, location, and compass sensor |
 | `SunArcView.kt`, `CompassView.kt` | Sun path and compass drawings |
 | `Place.kt` | Saved location |
+
+## License
+
+Copyright 2026 Fikry Maulana. Licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE.md).
+
+You may use, change, and share this app for personal and other noncommercial purposes. Commercial use is not allowed without permission.
+
+The Gradle wrapper files (`gradlew`, `gradlew.bat`, and `gradle/wrapper`) are part of Gradle and stay under the Apache License 2.0.
