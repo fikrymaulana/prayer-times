@@ -1,18 +1,84 @@
-# Prayer & Qibla
+# Prayer times
 
-Aplikasi Android: notifikasi lima waktu shalat (banner dan getar, tanpa suara) dan penunjuk arah kiblat, di dua layar terpisah. Antarmuka berbahasa Inggris.
+An Android app that does two things: reminds you of the five daily prayers and points you to the qibla. It has no ads, no account, and no other features.
 
-- Perhitungan di ponsel: kriteria Kemenag (Subuh 20°, Isya 18°, Ashar Syafi'i, ihtiyat 2 menit).
-- Lokasi diperbarui setiap kali aplikasi dibuka, lalu disimpan untuk menjadwalkan notifikasi.
-- Android 8.0 ke atas.
+| Prayer times | Finding the qibla | Facing the qibla |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/prayer-times.png" width="240" alt="Prayer times screen showing Asr as the next prayer, a countdown, and the day's five times"> | <img src="docs/screenshots/qibla.png" width="240" alt="Qibla screen with a compass and the instruction Turn left 35 degrees"> | <img src="docs/screenshots/qibla-facing.png" width="240" alt="Qibla screen with a green compass and the message Facing the qibla"> |
 
-Build dan pasang (butuh JDK 17+ dan Android SDK 36):
+## Features
 
-    ./gradlew testDebugUnitTest assembleRelease
-    adb install -r app/build/outputs/apk/release/app-release.apk
+### Prayer times
 
-Uji notifikasi di build debug:
+- Shows the next prayer, its time, and how long is left.
+- Lists Fajr, Dhuhr, Asr, Maghrib, and Isha for today. After Isha, the list switches to tomorrow.
+- Draws the sun's path for the day, with a dot for each prayer.
 
-    adb shell am broadcast -n id.jadwalshalat/.TestAlarmReceiver --ei seconds 15
+### Reminders
 
-Build release memakai kunci debug. Ganti dengan keystore sendiri sebelum dipublikasikan.
+- A banner and a vibration at each prayer time, never a sound.
+- Vibrates even when the phone is on silent. It does not vibrate while Do Not Disturb is on.
+- Reminders are scheduled again after the phone restarts.
+
+### Qibla
+
+- A compass that tells you how far to turn left or right, and turns green when you face the qibla.
+- Corrects for the difference between magnetic north and true north.
+- The compass sensor runs only while this screen is open.
+
+The app follows the phone's light or dark theme.
+
+## How times are calculated
+
+Times are calculated on the phone using the criteria of Kemenag, Indonesia's Ministry of Religious Affairs:
+
+| Setting | Value |
+|---|---|
+| Fajr | Sun 20° below the horizon |
+| Isha | Sun 18° below the horizon |
+| Asr | Shafi'i |
+| Safety margin (ihtiyat) | 2 minutes |
+
+Results can differ by a minute or so from other apps or a local mosque's schedule.
+
+## Location
+
+The app updates your location each time you open it and saves it on the phone to schedule reminders. After travelling to another city, open the app once to update the times. The app has no internet permission; the city name comes from Android's own geocoding service.
+
+## Setup
+
+1. Allow location and notifications when the app asks.
+2. If a battery warning appears, tap it and allow the app. Battery saving can delay reminders.
+3. On Xiaomi phones, turn on **Autostart** in the app's info page. Otherwise reminders stop after a restart until you open the app.
+
+For an accurate compass, hold the phone flat and keep it away from metal and magnets.
+
+## Build and install
+
+Requires Android 8.0 or later on the phone, and JDK 17 or later with Android SDK 36 on the computer.
+
+```bash
+./gradlew testDebugUnitTest assembleRelease
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
+
+To try a reminder without waiting for a prayer time, install the debug build, open the app once and allow notifications, then run:
+
+```bash
+adb shell am broadcast -n id.jadwalshalat/.TestAlarmReceiver --ei seconds 15
+```
+
+The release build is signed with the debug key, which is fine for personal use. Use your own keystore before publishing.
+
+## Project structure
+
+The app is written in Kotlin with no runtime libraries. The code is in `app/src/main/java/id/jadwalshalat`:
+
+| File | Purpose |
+|---|---|
+| `PrayerCalculator.kt` | Prayer times and qibla direction |
+| `Scheduler.kt`, `Receivers.kt` | Schedule each reminder and handle restarts |
+| `Notifier.kt` | Banner and vibration |
+| `MainActivity.kt` | Both screens, location, and compass sensor |
+| `SunArcView.kt`, `CompassView.kt` | Sun path and compass drawings |
+| `Place.kt` | Saved location |
