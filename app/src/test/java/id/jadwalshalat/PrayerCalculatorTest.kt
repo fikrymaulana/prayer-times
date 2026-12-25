@@ -40,6 +40,18 @@ class PrayerCalculatorTest {
         assertTrue("$dhuha", dhuha in 6 * 60..6 * 60 + 10)
     }
 
+    @Test fun pengingatTambahanHanyaYangDipilih() {
+        val start = day.atStartOfDay(jakarta).toInstant().toEpochMilli()
+        assertNull(PrayerCalculator.nextExtraAfter(start, lat, lon, emptySet(), jakarta))
+        var t = start
+        val wanted = listOf(Extra.TAHAJUD, Extra.DHUHA)
+        repeat(365 * 2) { i ->
+            val next = PrayerCalculator.nextExtraAfter(t, lat, lon, wanted.toSet(), jakarta)!!
+            assertEquals(wanted[i % 2], next.extra)
+            t = next.millis
+        }
+    }
+
     @Test fun waktuTambahanDiLintangTinggi() {
         val winter = PrayerCalculator.extrasFor(LocalDate.of(2026, 12, 21), 64.0, -21.9).map { it.extra }
         assertEquals(listOf(Extra.TAHAJUD, Extra.IMSAK), winter)

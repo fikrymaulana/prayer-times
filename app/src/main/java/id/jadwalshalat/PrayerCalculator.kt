@@ -53,7 +53,6 @@ object PrayerCalculator {
         }
     }
 
-    /** Hanya untuk ditampilkan; tidak masuk rantai alarm. */
     fun extrasFor(date: LocalDate, lat: Double, lon: Double): List<ExtraTime> {
         val fajr = timesFor(date, lat, lon).find { it.prayer == Prayer.FAJR }?.millis ?: return emptyList()
         val lastMaghrib = timesFor(date.minusDays(1), lat, lon).find { it.prayer == Prayer.MAGHRIB }?.millis
@@ -67,6 +66,16 @@ object PrayerCalculator {
             add(ExtraTime(Extra.IMSAK, fajr - IMSAK_MINUTES * 60_000L))
             if (!dhuha.isNaN()) add(ExtraTime(Extra.DHUHA, toMillis(dayStart, dhuha)))
         }
+    }
+
+    fun nextExtraAfter(
+        millis: Long, lat: Double, lon: Double, wanted: Set<Extra>, zone: ZoneId = ZoneId.systemDefault(),
+    ): ExtraTime? {
+        if (wanted.isEmpty()) return null
+        val today = java.time.Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
+        return (-1L..2L).flatMap { extrasFor(today.plusDays(it), lat, lon) }
+            .filter { it.extra in wanted && it.millis > millis }
+            .minByOrNull { it.millis }
     }
 
     fun nextAfter(millis: Long, lat: Double, lon: Double, zone: ZoneId = ZoneId.systemDefault()): PrayerTime? {

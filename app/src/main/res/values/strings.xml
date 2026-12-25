@@ -10,6 +10,8 @@
     <string name="need_permission">Location access is needed. Tap Update.</string>
     <string name="location_off">Phone location is off. Turn it on, then tap Update.</string>
     <string name="no_schedule">No times yet</string>
+    <string name="reminder_on">%1$s reminder on</string>
+    <string name="reminder_off">%1$s reminder off</string>
     <string name="today">Today</string>
     <string name="tomorrow">Tomorrow</string>
     <string name="in_minutes">in %1$d min</string>

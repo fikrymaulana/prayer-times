@@ -17,7 +17,8 @@ An Android app that does two things: reminds you of the five daily prayers and p
 
 ### Reminders
 
-- A banner and a vibration at each of the five prayer times, never a sound. Tahajud, Imsak, and Dhuha have no reminders.
+- A banner and a vibration at each of the five prayer times, never a sound.
+- Tahajud, Imsak, and Dhuha reminders are off by default. Tap a row to turn its reminder on or off; the bell shows which are on.
 - Vibrates even when the phone is on silent. It does not vibrate while Do Not Disturb is on.
 - Reminders are scheduled again after the phone restarts.
 

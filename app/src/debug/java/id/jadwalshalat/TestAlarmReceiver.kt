@@ -8,6 +8,6 @@ import android.content.Intent
 class TestAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val at = System.currentTimeMillis() + intent.getIntExtra("seconds", 15) * 1000L
-        Scheduler.scheduleAt(context, PrayerTime(Prayer.ASR, at))
+        Scheduler.scheduleAt(context, Prayer.ASR.name, at)
     }
 }

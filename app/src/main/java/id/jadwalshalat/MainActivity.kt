@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.hardware.GeomagneticField
 import android.hardware.Sensor
@@ -23,8 +24,10 @@ import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -254,20 +257,20 @@ class MainActivity : Activity(), SensorEventListener {
         ).joinToString(", ")
         val extras = p?.let { PrayerCalculator.extrasFor(date, it.lat, it.lon) }.orEmpty()
         val rows = (times.map { Row(it.prayer.label, it.millis, isNext = it == next) } +
-            extras.map { Row(it.extra.label, it.millis, isExtra = true) }).sortedBy { it.millis }
+            extras.map { Row(it.extra.label, it.millis, extra = it.extra) }).sortedBy { it.millis }
         if (list.childCount != rows.size) {
             list.removeAllViews()
             repeat(rows.size) { layoutInflater.inflate(R.layout.row, list) }
         }
+        val reminders = ExtraReminders.enabled(this)
         rows.forEachIndexed { i, item ->
             val row = list.getChildAt(i)
             if (item.isNext) row.setBackgroundResource(R.drawable.bg_row_next) else row.background = null
-            row.minimumHeight = ((if (item.isExtra) 40 else 48) * resources.displayMetrics.density).roundToInt()
             val past = item.millis <= now
             val color = getColor(
                 when {
                     item.isNext -> R.color.accent
-                    item.isExtra -> if (past) R.color.extra_past else R.color.extra
+                    item.extra != null -> if (past) R.color.extra_past else R.color.extra
                     else -> if (past) R.color.muted else R.color.ink
                 }
             )
@@ -277,13 +280,39 @@ class MainActivity : Activity(), SensorEventListener {
                 setTextColor(color)
                 typeface = if (item.isNext) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
             }
-            fill(R.id.name, item.label, if (item.isExtra) 16f else 18f)
-            fill(R.id.time, Notifier.clock(item.millis), if (item.isExtra) 16f else 20f)
+            fill(R.id.name, item.label, if (item.extra != null) 16f else 18f)
+            fill(R.id.time, Notifier.clock(item.millis), if (item.extra != null) 16f else 20f)
+            renderBell(row, item, color, item.extra in reminders)
+        }
+    }
+
+    /** Baris di luar shalat wajib bisa diketuk untuk menyalakan atau mematikan pengingatnya. */
+    private fun renderBell(row: View, item: Row, color: Int, on: Boolean) {
+        val bell = row.findViewById<ImageView>(R.id.bell)
+        val extra = item.extra
+        if (extra == null) {
+            bell.visibility = View.GONE
+            row.setOnClickListener(null)
+            row.isClickable = false
+            row.contentDescription = null
+            return
+        }
+        bell.visibility = View.VISIBLE
+        bell.setImageResource(if (on) R.drawable.ic_bell_on else R.drawable.ic_bell_off)
+        bell.imageTintList = ColorStateList.valueOf(color)
+        row.setBackgroundResource(R.drawable.bg_row_tap)
+        val state = getString(if (on) R.string.reminder_on else R.string.reminder_off, item.label)
+        row.contentDescription = "${item.label}, ${Notifier.clock(item.millis)}. $state"
+        row.setOnClickListener {
+            ExtraReminders.set(this, extra, !on)
+            renderTimes()
+            val message = getString(if (on) R.string.reminder_off else R.string.reminder_on, item.label)
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
         }
     }
 
     private class Row(
-        val label: String, val millis: Long, val isNext: Boolean = false, val isExtra: Boolean = false,
+        val label: String, val millis: Long, val isNext: Boolean = false, val extra: Extra? = null,
     )
 
     private fun remaining(millis: Long): String {

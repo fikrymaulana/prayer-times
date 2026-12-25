@@ -37,7 +37,7 @@ object Notifier {
     fun isEnabled(context: Context) = manager(context).areNotificationsEnabled() &&
         manager(context).getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
 
-    fun show(context: Context, time: PrayerTime) {
+    fun show(context: Context, label: String, millis: Long) {
         createChannel(context)
         val open = PendingIntent.getActivity(
             context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
@@ -46,11 +46,11 @@ object Notifier {
         val notification = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(context.getColor(R.color.accent))
-            .setContentTitle(context.getString(R.string.notification_title, time.prayer.label))
-            .setContentText(listOfNotNull(clock(time.millis), place).joinToString(", "))
+            .setContentTitle(context.getString(R.string.notification_title, label))
+            .setContentText(listOfNotNull(clock(millis), place).joinToString(", "))
             .setCategory(Notification.CATEGORY_REMINDER)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setWhen(time.millis)
+            .setWhen(millis)
             .setAutoCancel(true)
             .setContentIntent(open)
             .build()

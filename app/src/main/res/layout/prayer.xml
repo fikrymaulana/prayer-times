@@ -86,7 +86,7 @@
             <id.jadwalshalat.SunArcView
                 android:id="@+id/arc"
                 android:layout_width="match_parent"
-                android:layout_height="132dp"
+                android:layout_height="120dp"
                 android:layout_marginTop="12dp"
                 android:importantForAccessibility="no" />
         </LinearLayout>
@@ -109,8 +109,8 @@
             android:id="@+id/date"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:layout_marginBottom="6dp"
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="4dp"
             android:paddingHorizontal="28dp"
             android:textColor="@color/muted"
             android:textSize="15sp" />
