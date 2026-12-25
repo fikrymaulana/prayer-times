@@ -1,0 +1,53 @@
+package id.jadwalshalat
+
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlin.math.abs
+import org.junit.Assert.*
+import org.junit.Test
+
+class PrayerCalculatorTest {
+    private val jakarta = ZoneId.of("Asia/Jakarta")
+    private val lat = -6.56
+    private val lon = 106.77
+    private val day = LocalDate.of(2026, 12, 25)
+
+    private fun minuteOfDay(t: PrayerTime) =
+        Instant.ofEpochMilli(t.millis).atZone(jakarta).run { hour * 60 + minute }
+
+    /** Pembanding: aplikasi Prayer Times di ponsel untuk Kota Bogor, 25 Desember 2026. */
+    @Test fun cocokDenganAplikasiAcuan() {
+        val expected = listOf(4 * 60 + 15, 11 * 60 + 56, 15 * 60 + 23, 18 * 60 + 11, 19 * 60 + 27)
+        val actual = PrayerCalculator.timesFor(day, lat, lon).map(::minuteOfDay)
+        println("acuan=$expected hasil=$actual")
+        assertEquals(5, actual.size)
+        expected.zip(actual).forEach { (e, a) -> assertTrue("$e vs $a", abs(e - a) <= 1) }
+    }
+
+    @Test fun setelahIsyaBerikutnyaSubuhBesok() {
+        val isya = PrayerCalculator.timesFor(day, lat, lon).last()
+        val next = PrayerCalculator.nextAfter(isya.millis, lat, lon, jakarta)!!
+        assertEquals(Prayer.FAJR, next.prayer)
+        assertEquals(day.plusDays(1), Instant.ofEpochMilli(next.millis).atZone(jakarta).toLocalDate())
+    }
+
+    @Test fun rantaiAlarmSetahunLimaKaliSehari() {
+        var t = day.atStartOfDay(jakarta).toInstant().toEpochMilli()
+        repeat(365 * 5) { i ->
+            val next = PrayerCalculator.nextAfter(t, lat, lon, jakarta)!!
+            assertEquals(Prayer.entries[i % 5], next.prayer)
+            t = next.millis
+        }
+    }
+
+    @Test fun arahKiblat() {
+        assertEquals(295.1, PrayerCalculator.qiblaBearing(-6.2, 106.8), 0.3) // Jakarta
+        assertEquals(119.0, PrayerCalculator.qiblaBearing(51.5, -0.13), 0.5) // London
+    }
+
+    @Test fun lintangTinggi() {
+        assertEquals(5, PrayerCalculator.timesFor(LocalDate.of(2026, 6, 21), 55.0, 0.0).size)
+        assertTrue(PrayerCalculator.timesFor(LocalDate.of(2026, 6, 21), 78.0, 15.0).isEmpty())
+    }
+}

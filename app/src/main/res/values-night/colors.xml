@@ -1,0 +1,13 @@
+<resources>
+    <color name="background">#0B1312</color>
+    <color name="surface">#14201E</color>
+    <color name="highlight">#1B3530</color>
+    <color name="ink">#E6EFEC</color>
+    <color name="muted">#9AABA6</color>
+    <color name="accent">#74D3BC</color>
+    <color name="on_accent">#08201B</color>
+    <color name="panel">#123A34</color>
+    <color name="on_panel">#F4FAF8</color>
+    <color name="on_panel_muted">#A9C7C0</color>
+    <color name="sun">#F5BD4F</color>
+</resources>

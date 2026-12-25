@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <include layout="@layout/prayer" />
+        <include layout="@layout/qibla" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp">
+
+        <TextView
+            android:id="@+id/tab_prayer"
+            style="@style/Tab"
+            android:layout_marginEnd="8dp"
+            android:drawableTop="@drawable/ic_prayer"
+            android:text="@string/tab_prayer" />
+
+        <TextView
+            android:id="@+id/tab_qibla"
+            style="@style/Tab"
+            android:drawableTop="@drawable/ic_qibla"
+            android:text="@string/tab_qibla" />
+    </LinearLayout>
+</LinearLayout>
