@@ -35,7 +35,7 @@ class SunArcView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
         val noon = times.find { it.prayer == Prayer.DHUHR } ?: return
         val sunset = times.find { it.prayer == Prayer.MAGHRIB } ?: return
         val midnight = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val margin = 16 * dp
+        val margin = 14 * dp
 
         fun part(millis: Long) = (millis - midnight) / DAY
         fun x(part: Float) = part * width
