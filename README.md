@@ -22,6 +22,16 @@ An Android app that does two things: reminds you of the five daily prayers and p
 - Vibrates even when the phone is on silent. It does not vibrate while Do Not Disturb is on.
 - Reminders are scheduled again after the phone restarts.
 
+### Widget
+
+<img src="docs/screenshots/widget.png" width="320" alt="Home screen widget showing Asr at 15:23, a countdown, and the five prayer times">
+
+- Shows the next prayer, a live countdown, and the five prayer times without opening the app.
+- Moves to the next prayer by itself. Tap it to open the app.
+- Can be resized. Smaller sizes show only the next prayer.
+
+To add it, touch and hold an empty area of the home screen, choose **Widgets**, then **Prayer times**.
+
 ### Qibla
 
 - A compass that tells you how far to turn left or right, and turns green when you face the qibla.
@@ -84,6 +94,7 @@ The app is written in Kotlin with no runtime libraries. The code is in `app/src/
 | `PrayerCalculator.kt` | Prayer times and qibla direction |
 | `Scheduler.kt`, `Receivers.kt` | Schedule each reminder and handle restarts |
 | `Notifier.kt` | Banner and vibration |
+| `PrayerWidget.kt` | Home screen widget |
 | `MainActivity.kt` | Both screens, location, and compass sensor |
 | `SunArcView.kt`, `CompassView.kt` | Sun path and compass drawings |
 | `Place.kt` | Saved location |

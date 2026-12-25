@@ -92,6 +92,8 @@ class MainActivity : Activity(), SensorEventListener {
 
     override fun onResume() {
         super.onResume()
+        // Alarm dan widget bisa hilang tanpa siaran sistem, misalnya di Xiaomi dengan Autostart mati.
+        Scheduler.scheduleNext(this)
         handler.post(tick)
         renderWarning()
         resumed = true

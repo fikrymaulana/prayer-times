@@ -22,6 +22,7 @@ object ExtraReminders {
 /** Selalu hanya ada satu alarm: pengingat berikutnya. Alarm yang berbunyi memasang yang selanjutnya. */
 object Scheduler {
     fun scheduleNext(context: Context, after: Long = System.currentTimeMillis()) {
+        PrayerWidget.updateAll(context, after)
         val place = Place.load(context) ?: return
         val prayer = PrayerCalculator.nextAfter(after, place.lat, place.lon)
         val extra = PrayerCalculator.nextExtraAfter(after, place.lat, place.lon, ExtraReminders.enabled(context))
