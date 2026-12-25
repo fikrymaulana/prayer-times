@@ -252,24 +252,39 @@ class MainActivity : Activity(), SensorEventListener {
             getString(if (date == today) R.string.today else R.string.tomorrow),
             date.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH)),
         ).joinToString(", ")
-        if (list.childCount != times.size) {
+        val extras = p?.let { PrayerCalculator.extrasFor(date, it.lat, it.lon) }.orEmpty()
+        val rows = (times.map { Row(it.prayer.label, it.millis, isNext = it == next) } +
+            extras.map { Row(it.extra.label, it.millis, isExtra = true) }).sortedBy { it.millis }
+        if (list.childCount != rows.size) {
             list.removeAllViews()
-            repeat(times.size) { layoutInflater.inflate(R.layout.row, list) }
+            repeat(rows.size) { layoutInflater.inflate(R.layout.row, list) }
         }
-        times.forEachIndexed { i, time ->
+        rows.forEachIndexed { i, item ->
             val row = list.getChildAt(i)
-            val isNext = time == next
-            if (isNext) row.setBackgroundResource(R.drawable.bg_row_next) else row.background = null
-            val color = getColor(if (isNext) R.color.accent else if (time.millis <= now) R.color.muted else R.color.ink)
-            listOf(R.id.name to time.prayer.label, R.id.time to Notifier.clock(time.millis)).forEach { (id, value) ->
-                row.findViewById<TextView>(id).apply {
-                    text = value
-                    setTextColor(color)
-                    typeface = if (isNext) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            if (item.isNext) row.setBackgroundResource(R.drawable.bg_row_next) else row.background = null
+            row.minimumHeight = ((if (item.isExtra) 40 else 48) * resources.displayMetrics.density).roundToInt()
+            val past = item.millis <= now
+            val color = getColor(
+                when {
+                    item.isNext -> R.color.accent
+                    item.isExtra -> if (past) R.color.extra_past else R.color.extra
+                    else -> if (past) R.color.muted else R.color.ink
                 }
+            )
+            fun fill(id: Int, value: String, size: Float) = row.findViewById<TextView>(id).apply {
+                text = value
+                textSize = size
+                setTextColor(color)
+                typeface = if (item.isNext) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
             }
+            fill(R.id.name, item.label, if (item.isExtra) 16f else 18f)
+            fill(R.id.time, Notifier.clock(item.millis), if (item.isExtra) 16f else 20f)
         }
     }
+
+    private class Row(
+        val label: String, val millis: Long, val isNext: Boolean = false, val isExtra: Boolean = false,
+    )
 
     private fun remaining(millis: Long): String {
         val minutes = (millis + 59_999) / 60_000

@@ -4,7 +4,7 @@ An Android app that does two things: reminds you of the five daily prayers and p
 
 | Prayer times | Finding the qibla | Facing the qibla |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/prayer-times.png" width="240" alt="Prayer times screen showing Asr as the next prayer, a countdown, and the day's five times"> | <img src="docs/screenshots/qibla.png" width="240" alt="Qibla screen with a compass and the instruction Turn left 35 degrees"> | <img src="docs/screenshots/qibla-facing.png" width="240" alt="Qibla screen with a green compass and the message Facing the qibla"> |
+| <img src="docs/screenshots/prayer-times.png" width="240" alt="Prayer times screen showing Asr as the next prayer, a countdown, and the day's times from Tahajud to Isha"> | <img src="docs/screenshots/qibla.png" width="240" alt="Qibla screen with a compass and the instruction Turn left 35 degrees"> | <img src="docs/screenshots/qibla-facing.png" width="240" alt="Qibla screen with a green compass and the message Facing the qibla"> |
 
 ## Features
 
@@ -12,11 +12,12 @@ An Android app that does two things: reminds you of the five daily prayers and p
 
 - Shows the next prayer, its time, and how long is left.
 - Lists Fajr, Dhuhr, Asr, Maghrib, and Isha for today. After Isha, the list switches to tomorrow.
+- Also lists Tahajud, Imsak, and Dhuha, in a different color because they are not obligatory prayer times.
 - Draws the sun's path for the day, with a dot for each prayer.
 
 ### Reminders
 
-- A banner and a vibration at each prayer time, never a sound.
+- A banner and a vibration at each of the five prayer times, never a sound. Tahajud, Imsak, and Dhuha have no reminders.
 - Vibrates even when the phone is on silent. It does not vibrate while Do Not Disturb is on.
 - Reminders are scheduled again after the phone restarts.
 
@@ -30,7 +31,7 @@ The app follows the phone's light or dark theme.
 
 ## How times are calculated
 
-Times are calculated on the phone using the criteria of Kemenag, Indonesia's Ministry of Religious Affairs:
+Times are calculated on the phone. Prayer times use the criteria of Kemenag, Indonesia's Ministry of Religious Affairs:
 
 | Setting | Value |
 |---|---|
@@ -38,6 +39,9 @@ Times are calculated on the phone using the criteria of Kemenag, Indonesia's Min
 | Isha | Sun 18° below the horizon |
 | Asr | Shafi'i |
 | Safety margin (ihtiyat) | 2 minutes |
+| Imsak | 10 minutes before Fajr |
+| Dhuha | Starts when the sun is 4.5° above the horizon |
+| Tahajud | Start of the last third of the night, from Maghrib to Fajr |
 
 Results can differ by a minute or so from other apps or a local mosque's schedule.
 

@@ -25,6 +25,27 @@ class PrayerCalculatorTest {
         expected.zip(actual).forEach { (e, a) -> assertTrue("$e vs $a", abs(e - a) <= 1) }
     }
 
+    @Test fun waktuTambahan() {
+        val times = PrayerCalculator.timesFor(day, lat, lon).associate { it.prayer to it.millis }
+        val extras = PrayerCalculator.extrasFor(day, lat, lon).associate { it.extra to it.millis }
+        val fajr = times.getValue(Prayer.FAJR)
+        assertEquals(10 * 60_000L, fajr - extras.getValue(Extra.IMSAK))
+
+        val maghrib = PrayerCalculator.timesFor(day.minusDays(1), lat, lon).first { it.prayer == Prayer.MAGHRIB }.millis
+        assertEquals((fajr - maghrib) / 3.0, (fajr - extras.getValue(Extra.TAHAJUD)).toDouble(), 60_000.0)
+
+        // Matahari naik dari -0,83 ke 4,5 derajat dalam 20 sampai 30 menit di dekat khatulistiwa.
+        val dhuha = minuteOfDay(PrayerTime(Prayer.DHUHR, extras.getValue(Extra.DHUHA)))
+        println("tambahan=${extras.mapValues { minuteOfDay(PrayerTime(Prayer.DHUHR, it.value)).let { m -> "${m / 60}:${m % 60}" } }}")
+        assertTrue("$dhuha", dhuha in 6 * 60..6 * 60 + 10)
+    }
+
+    @Test fun waktuTambahanDiLintangTinggi() {
+        val winter = PrayerCalculator.extrasFor(LocalDate.of(2026, 12, 21), 64.0, -21.9).map { it.extra }
+        assertEquals(listOf(Extra.TAHAJUD, Extra.IMSAK), winter)
+        assertTrue(PrayerCalculator.extrasFor(LocalDate.of(2026, 6, 21), 78.0, 15.0).isEmpty())
+    }
+
     @Test fun setelahIsyaBerikutnyaSubuhBesok() {
         val isya = PrayerCalculator.timesFor(day, lat, lon).last()
         val next = PrayerCalculator.nextAfter(isya.millis, lat, lon, jakarta)!!

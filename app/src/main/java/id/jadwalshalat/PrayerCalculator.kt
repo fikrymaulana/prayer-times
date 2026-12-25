@@ -11,12 +11,19 @@ enum class Prayer(val label: String) {
 
 data class PrayerTime(val prayer: Prayer, val millis: Long)
 
+/** Waktu di luar shalat wajib. */
+enum class Extra(val label: String) { TAHAJUD("Tahajud"), IMSAK("Imsak"), DHUHA("Dhuha") }
+
+data class ExtraTime(val extra: Extra, val millis: Long)
+
 /** Kriteria Kemenag RI: Subuh 20°, Isya 18°, Ashar bayangan 1x (Syafi'i), ihtiyat 2 menit. */
 object PrayerCalculator {
     private const val FAJR_ANGLE = 20.0
     private const val ISHA_ANGLE = 18.0
     private const val HORIZON_ANGLE = 0.8333
     private const val IHTIYAT_MINUTES = 2
+    private const val IMSAK_MINUTES = 10
+    private const val DHUHA_ANGLE = 4.5
 
     private const val KAABA_LAT = 21.4225
     private const val KAABA_LON = 39.8262
@@ -25,18 +32,7 @@ object PrayerCalculator {
     fun timesFor(date: LocalDate, lat: Double, lon: Double): List<PrayerTime> {
         val dayStart = date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
         val noon = 12.0 - lon / 15.0
-
-        // side: -1 sebelum zawal, +1 sesudahnya. Diulang karena posisi matahari berubah sepanjang hari.
-        fun solve(side: Int, altitude: (Double) -> Double): Double {
-            var t = noon + side * 6
-            repeat(4) {
-                val (decl, eqt) = sun(dayStart, t)
-                val cosH = (sind(altitude(decl)) - sind(lat) * sind(decl)) / (cosd(lat) * cosd(decl))
-                if (cosH < -1 || cosH > 1) return Double.NaN
-                t = noon - eqt + side * Math.toDegrees(acos(cosH)) / 15.0
-            }
-            return t
-        }
+        fun solve(side: Int, altitude: (Double) -> Double) = solve(dayStart, lat, lon, side, altitude)
 
         val sunrise = solve(-1) { -HORIZON_ANGLE }
         val sunset = solve(1) { -HORIZON_ANGLE }
@@ -53,8 +49,23 @@ object PrayerCalculator {
             Prayer.FAJR to fajr, Prayer.DHUHR to zuhr, Prayer.ASR to asr,
             Prayer.MAGHRIB to sunset, Prayer.ISHA to isha,
         ).filterNot { it.second.isNaN() }.map { (prayer, hours) ->
-            val minutes = ceil(hours * 60).toLong() + IHTIYAT_MINUTES
-            PrayerTime(prayer, dayStart + minutes * 60_000)
+            PrayerTime(prayer, toMillis(dayStart, hours))
+        }
+    }
+
+    /** Hanya untuk ditampilkan; tidak masuk rantai alarm. */
+    fun extrasFor(date: LocalDate, lat: Double, lon: Double): List<ExtraTime> {
+        val fajr = timesFor(date, lat, lon).find { it.prayer == Prayer.FAJR }?.millis ?: return emptyList()
+        val lastMaghrib = timesFor(date.minusDays(1), lat, lon).find { it.prayer == Prayer.MAGHRIB }?.millis
+        val dayStart = date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        val dhuha = solve(dayStart, lat, lon, -1) { DHUHA_ANGLE }
+        return buildList {
+            if (lastMaghrib != null) {
+                val lastThird = fajr - (fajr - lastMaghrib) / 3
+                add(ExtraTime(Extra.TAHAJUD, (lastThird + 59_999) / 60_000 * 60_000))
+            }
+            add(ExtraTime(Extra.IMSAK, fajr - IMSAK_MINUTES * 60_000L))
+            if (!dhuha.isNaN()) add(ExtraTime(Extra.DHUHA, toMillis(dayStart, dhuha)))
         }
     }
 
@@ -72,6 +83,25 @@ object PrayerCalculator {
         val x = cosd(lat) * sind(KAABA_LAT) - sind(lat) * cosd(KAABA_LAT) * cosd(dLon)
         return (Math.toDegrees(atan2(y, x)) + 360) % 360
     }
+
+    /**
+     * Jam UTC saat matahari mencapai ketinggian tertentu, NaN bila tidak pernah.
+     * side: -1 sebelum zawal, +1 sesudahnya. Diulang karena posisi matahari berubah sepanjang hari.
+     */
+    private fun solve(dayStart: Long, lat: Double, lon: Double, side: Int, altitude: (Double) -> Double): Double {
+        val noon = 12.0 - lon / 15.0
+        var t = noon + side * 6
+        repeat(4) {
+            val (decl, eqt) = sun(dayStart, t)
+            val cosH = (sind(altitude(decl)) - sind(lat) * sind(decl)) / (cosd(lat) * cosd(decl))
+            if (cosH < -1 || cosH > 1) return Double.NaN
+            t = noon - eqt + side * Math.toDegrees(acos(cosH)) / 15.0
+        }
+        return t
+    }
+
+    private fun toMillis(dayStart: Long, hours: Double) =
+        dayStart + (ceil(hours * 60).toLong() + IHTIYAT_MINUTES) * 60_000
 
     /** Deklinasi matahari (derajat) dan persamaan waktu (jam). */
     private fun sun(dayStart: Long, hoursUtc: Double): Pair<Double, Double> {
