@@ -13,6 +13,12 @@
     <string name="reminder_on">%1$s reminder on</string>
     <string name="reminder_off">%1$s reminder off</string>
     <string name="widget_description">Next prayer, countdown, and the day\'s five prayer times</string>
+    <string name="widget_line_label">Next prayer</string>
+    <string name="widget_line_description">Next prayer and time left, in one row</string>
+    <plurals name="widget_hours">
+        <item quantity="one">in %d hour</item>
+        <item quantity="other">in %d hours</item>
+    </plurals>
     <string name="widget_countdown">in %s</string>
     <string name="widget_empty">No times yet. Tap to open the app and set your location.</string>
     <string name="today">Today</string>

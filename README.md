@@ -22,15 +22,17 @@ An Android app that does two things: reminds you of the five daily prayers and p
 - Vibrates even when the phone is on silent. It does not vibrate while Do Not Disturb is on.
 - Reminders are scheduled again after the phone restarts.
 
-### Widget
+### Widgets
 
-<img src="docs/screenshots/widget.png" width="320" alt="Home screen widget showing Asr at 15:23, a countdown, and the five prayer times">
+| Next prayer | Prayer times |
+|:---:|:---:|
+| <img src="docs/screenshots/widget-line.png" width="320" alt="One-row widget showing Dhuhr 11:56, in 4 hours, with Dhuha 06:04 in smaller text"> | <img src="docs/screenshots/widget.png" width="320" alt="Larger widget showing Asr at 15:23, a countdown, and the five prayer times"> |
 
-- Shows the next prayer, a live countdown, and the five prayer times without opening the app.
-- Moves to the next prayer by itself. Tap it to open the app.
-- Can be resized. Smaller sizes show only the next prayer.
+- **Next prayer** takes one row: the next prayer, its time, and the full hours left. In the last hour it counts down in minutes and seconds. Tahajud, Imsak, or Dhuha appears in smaller text when it falls before that prayer.
+- **Prayer times** shows the next prayer, a live countdown, and the five prayer times. Smaller sizes show only the next prayer.
+- Both move to the next prayer by themselves. Tap a widget to open the app.
 
-To add it, touch and hold an empty area of the home screen, choose **Widgets**, then **Prayer times**.
+To add one, touch and hold an empty area of the home screen, choose **Widgets**, then **Prayer times**.
 
 ### Qibla
 
@@ -94,7 +96,7 @@ The app is written in Kotlin with no runtime libraries. The code is in `app/src/
 | `PrayerCalculator.kt` | Prayer times and qibla direction |
 | `Scheduler.kt`, `Receivers.kt` | Schedule each reminder and handle restarts |
 | `Notifier.kt` | Banner and vibration |
-| `PrayerWidget.kt` | Home screen widget |
+| `PrayerWidget.kt`, `NextPrayerWidget.kt` | Home screen widgets |
 | `MainActivity.kt` | Both screens, location, and compass sensor |
 | `SunArcView.kt`, `CompassView.kt` | Sun path and compass drawings |
 | `Place.kt` | Saved location |

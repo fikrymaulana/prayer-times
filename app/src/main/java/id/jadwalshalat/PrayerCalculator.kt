@@ -78,6 +78,18 @@ object PrayerCalculator {
             .minByOrNull { it.millis }
     }
 
+    /** Waktu di luar shalat wajib yang jatuh di antara shalat [next] dan shalat wajib sebelumnya. */
+    fun extrasBefore(
+        next: PrayerTime, lat: Double, lon: Double, zone: ZoneId = ZoneId.systemDefault(),
+    ): List<ExtraTime> {
+        val date = java.time.Instant.ofEpochMilli(next.millis).atZone(zone).toLocalDate()
+        val days = (-1L..1L).map { date.plusDays(it) }
+        val previous = days.flatMap { timesFor(it, lat, lon) }
+            .filter { it.millis < next.millis }.maxOfOrNull { it.millis } ?: return emptyList()
+        return days.flatMap { extrasFor(it, lat, lon) }
+            .filter { it.millis > previous && it.millis < next.millis }.sortedBy { it.millis }
+    }
+
     fun nextAfter(millis: Long, lat: Double, lon: Double, zone: ZoneId = ZoneId.systemDefault()): PrayerTime? {
         val today = java.time.Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
         return (-1L..2L).flatMap { timesFor(today.plusDays(it), lat, lon) }

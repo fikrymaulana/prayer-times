@@ -52,6 +52,19 @@ class PrayerCalculatorTest {
         }
     }
 
+    @Test fun waktuTambahanDiAntaraShalatWajib() {
+        val expected = mapOf(
+            Prayer.FAJR to listOf(Extra.TAHAJUD, Extra.IMSAK), Prayer.DHUHR to listOf(Extra.DHUHA),
+            Prayer.ASR to emptyList(), Prayer.MAGHRIB to emptyList(), Prayer.ISHA to emptyList(),
+        )
+        repeat(365) { i ->
+            for (time in PrayerCalculator.timesFor(day.plusDays(i.toLong()), lat, lon)) {
+                val extras = PrayerCalculator.extrasBefore(time, lat, lon, jakarta)
+                assertEquals(expected[time.prayer], extras.map { it.extra })
+            }
+        }
+    }
+
     @Test fun waktuTambahanDiLintangTinggi() {
         val winter = PrayerCalculator.extrasFor(LocalDate.of(2026, 12, 21), 64.0, -21.9).map { it.extra }
         assertEquals(listOf(Extra.TAHAJUD, Extra.IMSAK), winter)
