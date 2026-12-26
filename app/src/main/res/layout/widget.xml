@@ -56,7 +56,7 @@
             android:layout_gravity="bottom"
             android:fontFeatureSettings="tnum"
             android:maxLines="1"
-            android:textColor="@color/sun"
+            android:textColor="@color/widget_sun"
             android:textSize="15sp"
             android:visibility="gone" />
     </LinearLayout>

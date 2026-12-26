@@ -12,4 +12,8 @@
     <color name="sun">#F5BD4F</color>
     <color name="extra">#7A4F00</color>
     <color name="extra_past">#8A672B</color>
+    <!-- Widget: semi transparan, teksnya lebih terang agar terbaca di atas wallpaper putih. -->
+    <color name="widget">#B805221E</color>
+    <color name="widget_muted">#C4DAD4</color>
+    <color name="widget_sun">#FFD27A</color>
 </resources>

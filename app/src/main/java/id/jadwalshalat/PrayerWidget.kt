@@ -89,8 +89,8 @@ class PrayerWidget : AppWidgetProvider() {
             for (time in PrayerCalculator.timesFor(date, place.lat, place.lon)) {
                 val color = context.getColor(
                     when {
-                        time == next -> R.color.sun
-                        time.millis <= after -> R.color.on_panel_muted
+                        time == next -> R.color.widget_sun
+                        time.millis <= after -> R.color.widget_muted
                         else -> R.color.on_panel
                     }
                 )
