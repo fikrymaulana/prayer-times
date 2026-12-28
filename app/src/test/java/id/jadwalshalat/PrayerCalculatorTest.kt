@@ -59,6 +59,8 @@ class PrayerCalculatorTest {
         )
         repeat(365) { i ->
             for (time in PrayerCalculator.timesFor(day.plusDays(i.toLong()), lat, lon)) {
+                val before = PrayerCalculator.prayerBefore(time, lat, lon, jakarta)!!
+                assertEquals(time, PrayerCalculator.nextAfter(before.millis, lat, lon, jakarta))
                 val extras = PrayerCalculator.extrasBefore(time, lat, lon, jakarta)
                 assertEquals(expected[time.prayer], extras.map { it.extra })
             }

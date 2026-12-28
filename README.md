@@ -26,9 +26,9 @@ An Android app that does two things: reminds you of the five daily prayers and p
 
 | Next prayer | Prayer times |
 |:---:|:---:|
-| <img src="docs/screenshots/widget-line.png" width="320" alt="One-row widget showing Dhuhr 11:56, in 4 hours, with Dhuha 06:04 in smaller text"> | <img src="docs/screenshots/widget.png" width="320" alt="Larger widget showing Asr at 15:23, a countdown, and the five prayer times"> |
+| <img src="docs/screenshots/widget-line.png" width="320" alt="One-row widget showing Dhuhr 11:57, minus 1 hour, on the left and Asr 15:24, in 2 hours, on the right"> | <img src="docs/screenshots/widget.png" width="320" alt="Larger widget showing Asr at 15:23, a countdown, and the five prayer times"> |
 
-- **Next prayer** takes one row: the next prayer, its time, and the full hours left. In the last hour it counts down in minutes and seconds. Tahajud, Imsak, or Dhuha appears in smaller text when it falls before that prayer.
+- **Next prayer** takes one row. The left half shows the current prayer and how long ago it began; the right half shows the next prayer and how long is left. Both show full hours, or minutes and seconds when under an hour. Tahajud, Imsak, or Dhuha appears in smaller text when it falls between the two.
 - **Prayer times** shows the next prayer, a live countdown, and the five prayer times. Smaller sizes show only the next prayer.
 - Both move to the next prayer by themselves. Tap a widget to open the app.
 

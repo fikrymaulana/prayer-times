@@ -10,10 +10,11 @@ import android.content.Intent
 import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
+import kotlin.math.abs
 
 /**
- * Widget satu baris: shalat berikutnya, jamnya, dan sisa waktu. Waktu di luar shalat wajib yang jatuh
- * sebelum shalat itu ditulis kecil di bawahnya. Seperti [PrayerWidget], jangan memanggil Scheduler di sini.
+ * Widget satu baris: shalat saat ini di kiri, shalat berikutnya di kanan. Waktu di luar shalat wajib yang
+ * jatuh di antara keduanya ditulis kecil di bawahnya. Seperti [PrayerWidget], jangan memanggil Scheduler di sini.
  */
 class NextPrayerWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) =
@@ -45,38 +46,53 @@ class NextPrayerWidget : AppWidgetProvider() {
             val place = Place.load(context)
             val next = place?.let { PrayerCalculator.nextAfter(after, it.lat, it.lon) }
             if (place != null && next != null) {
-                val extras = PrayerCalculator.extrasBefore(next, place.lat, place.lon)
-                fill(context, views, next, extras)
+                val current = PrayerCalculator.prayerBefore(next, place.lat, place.lon)
+                fill(context, views, current, next, PrayerCalculator.extrasBefore(next, place.lat, place.lon))
             }
             manager.updateAppWidget(widget, views)
         }
 
-        private fun fill(context: Context, views: RemoteViews, next: PrayerTime, extras: List<ExtraTime>) {
-            val left = next.millis - System.currentTimeMillis()
-            val hours = (left / HOUR).toInt()
+        private fun fill(
+            context: Context, views: RemoteViews, current: PrayerTime?, next: PrayerTime, extras: List<ExtraTime>,
+        ) {
+            val now = System.currentTimeMillis()
             views.setViewVisibility(R.id.line_empty, View.GONE)
-            views.setViewVisibility(R.id.line_next, View.VISIBLE)
-            views.setTextViewText(R.id.line_name, "${next.prayer.label} ${Notifier.clock(next.millis)}")
+            views.setViewVisibility(R.id.line_prayers, View.VISIBLE)
 
-            // Kurang dari satu jam: hitung mundur menit yang dijalankan launcher sendiri.
-            views.setViewVisibility(R.id.line_hours, if (hours > 0) View.VISIBLE else View.GONE)
-            views.setViewVisibility(R.id.line_countdown, if (hours > 0) View.GONE else View.VISIBLE)
-            if (hours > 0) {
-                views.setTextViewText(
-                    R.id.line_hours, context.resources.getQuantityString(R.plurals.widget_hours, hours, hours)
+            // Jam penuh ditulis sebagai teks; di bawah satu jam, menitnya dijalankan launcher sendiri.
+            fun part(prayer: PrayerTime, name: Int, time: Int, hoursText: Int, minutes: Int, plural: Int, format: Int) {
+                val hours = (abs(prayer.millis - now) / HOUR).toInt()
+                views.setTextViewText(name, prayer.prayer.label)
+                views.setTextViewText(time, Notifier.clock(prayer.millis))
+                views.setTextViewText(hoursText, context.resources.getQuantityString(plural, hours, hours))
+                views.setViewVisibility(hoursText, if (hours > 0) View.VISIBLE else View.GONE)
+                views.setViewVisibility(minutes, if (hours > 0) View.GONE else View.VISIBLE)
+                views.setChronometerCountDown(minutes, prayer.millis > now)
+                views.setChronometer(
+                    minutes, SystemClock.elapsedRealtime() + prayer.millis - now, context.getString(format), hours == 0,
                 )
-                scheduleTick(context, next.millis - hours * HOUR + 1000)
             }
-            views.setChronometer(
-                R.id.line_countdown, SystemClock.elapsedRealtime() + left,
-                context.getString(R.string.widget_countdown), hours == 0,
+            part(
+                next, R.id.next_name, R.id.next_time, R.id.next_hours, R.id.next_minutes,
+                R.plurals.widget_hours, R.string.widget_countdown,
             )
-            views.setChronometerCountDown(R.id.line_countdown, true)
+            views.setViewVisibility(R.id.line_now, if (current == null) View.GONE else View.VISIBLE)
+            if (current != null) part(
+                current, R.id.now_name, R.id.now_time, R.id.now_hours, R.id.now_minutes,
+                R.plurals.widget_hours_since, R.string.widget_since,
+            )
 
             views.setViewVisibility(R.id.line_extras, if (extras.isEmpty()) View.GONE else View.VISIBLE)
             views.setTextViewText(
                 R.id.line_extras, extras.joinToString("   ") { "${it.extra.label} ${Notifier.clock(it.millis)}" }
             )
+
+            // Teks jam berikutnya yang berubah, di kiri atau kanan.
+            val left = (next.millis - now) / HOUR
+            listOfNotNull(
+                if (left > 0) next.millis - left * HOUR else null,
+                current?.let { it.millis + ((now - it.millis) / HOUR + 1) * HOUR },
+            ).filter { it < next.millis }.minOrNull()?.let { scheduleTick(context, it + 1000) }
         }
 
         /** Tanpa membangunkan ponsel: bila layar mati, teks jam diperbarui saat ponsel bangun. */

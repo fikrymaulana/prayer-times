@@ -82,12 +82,19 @@ object PrayerCalculator {
     fun extrasBefore(
         next: PrayerTime, lat: Double, lon: Double, zone: ZoneId = ZoneId.systemDefault(),
     ): List<ExtraTime> {
+        val previous = prayerBefore(next, lat, lon, zone) ?: return emptyList()
         val date = java.time.Instant.ofEpochMilli(next.millis).atZone(zone).toLocalDate()
-        val days = (-1L..1L).map { date.plusDays(it) }
-        val previous = days.flatMap { timesFor(it, lat, lon) }
-            .filter { it.millis < next.millis }.maxOfOrNull { it.millis } ?: return emptyList()
-        return days.flatMap { extrasFor(it, lat, lon) }
-            .filter { it.millis > previous && it.millis < next.millis }.sortedBy { it.millis }
+        return (-1L..1L).flatMap { extrasFor(date.plusDays(it), lat, lon) }
+            .filter { it.millis > previous.millis && it.millis < next.millis }.sortedBy { it.millis }
+    }
+
+    /** Shalat wajib tepat sebelum [next]. */
+    fun prayerBefore(
+        next: PrayerTime, lat: Double, lon: Double, zone: ZoneId = ZoneId.systemDefault(),
+    ): PrayerTime? {
+        val date = java.time.Instant.ofEpochMilli(next.millis).atZone(zone).toLocalDate()
+        return (-1L..1L).flatMap { timesFor(date.plusDays(it), lat, lon) }
+            .filter { it.millis < next.millis }.maxByOrNull { it.millis }
     }
 
     fun nextAfter(millis: Long, lat: Double, lon: Double, zone: ZoneId = ZoneId.systemDefault()): PrayerTime? {
