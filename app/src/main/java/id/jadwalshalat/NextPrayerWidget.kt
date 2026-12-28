@@ -43,8 +43,8 @@ class NextPrayerWidget : AppWidgetProvider() {
         private const val MAX_SIZE = 48f
 
         // Perbandingan terhadap ukuran nama shalat.
-        private const val TIME = 0.62f
-        private const val LEFT = 0.7f
+        private const val TIME = 0.6f
+        private const val LEFT = 0.5f
         private const val EXTRAS = 0.5f
         private const val TIME_GAP = 0.2f
         private const val LINE_GAP = 0.12f
@@ -130,10 +130,12 @@ class NextPrayerWidget : AppWidgetProvider() {
             val inner = width - 2 * PADDING_X
             val half = (inner - GAP) / 2f
 
-            // Lebar teks untuk huruf berukuran 1.
+            // Lebar teks untuk huruf berukuran 1. Angka selebar "tnum" seperti di widget_line.xml; di sebagian
+            // huruf, misalnya milik Xiaomi, angka biasa jauh lebih sempit.
             fun unit(text: String, bold: Boolean = false) = Paint().apply {
                 textSize = 100f
                 typeface = if (bold) Typeface.create("sans-serif-medium", Typeface.NORMAL) else Typeface.DEFAULT
+                fontFeatureSettings = "tnum"
             }.measureText(text) / 100
 
             val limits = prayers.map {

@@ -22,14 +22,15 @@ object ExtraReminders {
 /** Selalu hanya ada satu alarm: pengingat berikutnya. Alarm yang berbunyi memasang yang selanjutnya. */
 object Scheduler {
     fun scheduleNext(context: Context, after: Long = System.currentTimeMillis()) {
-        PrayerWidget.updateAll(context, after)
-        NextPrayerWidget.updateAll(context, after)
         val place = Place.load(context) ?: return
         val prayer = PrayerCalculator.nextAfter(after, place.lat, place.lon)
         val extra = PrayerCalculator.nextExtraAfter(after, place.lat, place.lon, ExtraReminders.enabled(context))
         listOfNotNull(prayer?.let { it.prayer.name to it.millis }, extra?.let { it.extra.name to it.millis })
             .minByOrNull { it.second }
             ?.let { (name, millis) -> scheduleAt(context, name, millis) }
+        // Terakhir, supaya kegagalan widget tidak pernah membatalkan pengingat.
+        PrayerWidget.updateAll(context, after)
+        NextPrayerWidget.updateAll(context, after)
     }
 
     /** name: nama enum [Prayer] atau [Extra]. */
