@@ -140,7 +140,7 @@ class NextPrayerWidget : AppWidgetProvider() {
 
             val limits = prayers.map {
                 half / (unit(it.prayer.label, bold = true) + TIME_GAP + unit(Notifier.clock(it.millis)) * TIME)
-            } + half / (unit("in 10 hours") * LEFT) +
+            } + half / (unit("10 hours past") * LEFT) +
                 (if (extras.isEmpty()) emptyList() else listOf(inner / (unit(extras) * EXTRAS))) +
                 (height - 2 * PADDING_Y) / (LINE * (1 + LEFT) + LINE_GAP +
                     if (extras.isEmpty()) 0f else LINE * EXTRAS + EXTRAS_GAP)

@@ -41,10 +41,10 @@
         <item quantity="other">in %d hours</item>
     </plurals>
     <plurals name="widget_hours_since">
-        <item quantity="one">-%d hour</item>
-        <item quantity="other">-%d hours</item>
+        <item quantity="one">%d hour past</item>
+        <item quantity="other">%d hours past</item>
     </plurals>
-    <string name="widget_since">-%s</string>
+    <string name="widget_since">%s past</string>
     <string name="widget_countdown">in %s</string>
     <string name="widget_empty">No times yet. Tap to open the app and set your location.</string>
     <string name="today">Today</string>

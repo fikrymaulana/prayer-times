@@ -27,7 +27,7 @@ An Android app that reminds you of the five daily prayers, shows the Hijri calen
 
 | Next prayer | Prayer times |
 |:---:|:---:|
-| <img src="docs/screenshots/widget-line.png" width="320" alt="One-row widget showing Dhuhr 11:57, minus 1 hour, on the left and Asr 15:24, in 2 hours, on the right"> | <img src="docs/screenshots/widget.png" width="320" alt="Larger widget showing Asr at 15:23, a countdown, and the five prayer times"> |
+| <img src="docs/screenshots/widget-line.png" width="320" alt="One-row widget showing Dhuhr 11:57, 1 hour past, on the left and Asr 15:24, in 2 hours, on the right"> | <img src="docs/screenshots/widget.png" width="320" alt="Larger widget showing Asr at 15:23, a countdown, and the five prayer times"> |
 
 - **Next prayer** takes one row. The left half shows the current prayer and how long ago it began; the right half shows the next prayer and how long is left. Both show full hours, or minutes and seconds when under an hour. Tahajud, Imsak, or Dhuha appears in smaller text when it falls between the two. The text scales to fill the widget.
 - **Prayer times** shows the next prayer, a live countdown, and the five prayer times. Smaller sizes show only the next prayer.
