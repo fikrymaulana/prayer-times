@@ -95,17 +95,14 @@ class HijriScreen(private val root: View, private val onCorrected: () -> Unit) {
             val isToday = date == today
             cell.visibility = View.VISIBLE
             cell.setBackgroundResource(if (isToday) R.drawable.bg_day_today else 0)
+            val eventColor = if (event == null) null else if (isToday) R.color.event_on_panel else R.color.event
             cell.findViewById<TextView>(R.id.day_hijri).apply {
                 text = String.format(Locale.ROOT, "%d", day)
-                setTextColor(
-                    context.getColor(
-                        if (isToday) R.color.on_panel else if (event != null) R.color.extra else R.color.ink
-                    )
-                )
+                setTextColor(context.getColor(eventColor ?: if (isToday) R.color.on_panel else R.color.ink))
             }
             cell.findViewById<TextView>(R.id.day_gregorian).apply {
                 text = String.format(Locale.ROOT, "%d", date.dayOfMonth)
-                setTextColor(context.getColor(if (isToday) R.color.on_panel_muted else R.color.muted))
+                setTextColor(context.getColor(eventColor ?: if (isToday) R.color.on_panel_muted else R.color.muted))
             }
             cell.contentDescription = listOfNotNull(
                 "$day $name", LONG.format(date), event?.label, if (isToday) context.getString(R.string.today) else null,

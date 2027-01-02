@@ -4,7 +4,7 @@ An Android app that reminds you of the five daily prayers, shows the Hijri date,
 
 | Prayer times | Hijri calendar | Finding the qibla | Facing the qibla |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/prayer-times.png" width="180" alt="Prayer times screen showing Asr as the next prayer, a countdown, and the day's times from Tahajud to Isha"> | <img src="docs/screenshots/hijri.png" width="180" alt="Hijri calendar for Rajab 1448 with today marked and three upcoming dates"> | <img src="docs/screenshots/qibla.png" width="180" alt="Qibla screen with a compass and the instruction Turn left 36 degrees"> | <img src="docs/screenshots/qibla-facing.png" width="180" alt="Qibla screen with a green compass and the message Facing the qibla"> |
+| <img src="docs/screenshots/prayer-times.png" width="180" alt="Prayer times screen showing Asr as the next prayer, a countdown, and the day's times from Tahajud to Isha"> | <img src="docs/screenshots/hijri.png" width="180" alt="Hijri calendar for Rajab 1448 with today in green, an important day in red, and three upcoming dates"> | <img src="docs/screenshots/qibla.png" width="180" alt="Qibla screen with a compass and the instruction Turn left 36 degrees"> | <img src="docs/screenshots/qibla-facing.png" width="180" alt="Qibla screen with a green compass and the message Facing the qibla"> |
 
 ## Features
 
@@ -38,7 +38,7 @@ To add one, touch and hold an empty area of the home screen, choose **Widgets**,
 ### Hijri calendar
 
 - Shows one Hijri month, with the Gregorian date under each day. Swipe or tap the arrows to change month.
-- Highlights important days and lists the next three. Dates that depend on an official announcement, such as the start of Ramadan, are marked as estimated.
+- Highlights important days in red and lists the next three. Dates that depend on an official announcement, such as the start of Ramadan, are marked as estimated.
 - **Date correction** moves the Hijri date back or forward by one day to match your local announcement.
 
 ### Qibla

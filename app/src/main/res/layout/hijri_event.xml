@@ -18,7 +18,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fontFamily="@font/barlow_medium"
-            android:textColor="@color/extra"
+            android:textColor="@color/event"
             android:textSize="18sp" />
 
         <TextView
