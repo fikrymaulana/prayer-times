@@ -1,6 +1,6 @@
 # Prayer times
 
-An Android app that reminds you of the five daily prayers, shows the Hijri date, and points you to the qibla. It has no ads, no account, and no other features.
+An Android app that reminds you of the five daily prayers, shows the Hijri calendar, and points you to the qibla. Home screen widgets show the next prayer without opening the app. It has no ads, no account, and no internet access.
 
 | Prayer times | Hijri calendar | Finding the qibla | Facing the qibla |
 |:---:|:---:|:---:|:---:|
@@ -38,8 +38,11 @@ To add one, touch and hold an empty area of the home screen, choose **Widgets**,
 ### Hijri calendar
 
 - Shows one Hijri month, with the Gregorian date under each day. Swipe or tap the arrows to change month.
-- Highlights important days in red and lists the next three. Dates that depend on an official announcement, such as the start of Ramadan, are marked as estimated.
+- Marks today with a green background and important days with red numbers.
+- Lists the next three important days and how many days are left. Dates that depend on an official announcement, such as the start of Ramadan, are marked as estimated.
 - **Date correction** moves the Hijri date back or forward by one day to match your local announcement.
+
+The important days are Islamic New Year, Ashura, Mawlid, Isra Mi'raj, Mid-Sha'ban, the start of Ramadan, Nuzul al-Qur'an, Eid al-Fitr, the Day of Arafah, and Eid al-Adha.
 
 ### Qibla
 
@@ -65,7 +68,7 @@ Times are calculated on the phone. Prayer times use the criteria of Kemenag, Ind
 
 Results can differ by a minute or so from other apps or a local mosque's schedule.
 
-Hijri dates use Android's built-in Umm al-Qura calendar from Saudi Arabia. It can differ by a day from the dates set by Kemenag.
+Hijri dates use Android's built-in Umm al-Qura calendar from Saudi Arabia. It can differ by a day from the dates set by Kemenag; use **Date correction** in the Hijri tab to adjust it.
 
 ## Location
 
@@ -75,7 +78,8 @@ The app updates your location each time you open it and saves it on the phone to
 
 1. Allow location and notifications when the app asks.
 2. If a battery warning appears, tap it and allow the app. Battery saving can delay reminders.
-3. On Xiaomi phones, turn on **Autostart** in the app's info page. Otherwise reminders stop after a restart until you open the app.
+3. On Xiaomi phones, turn on **Autostart** in the app's info page. Otherwise reminders and widgets stop after a restart until you open the app.
+4. Compare the Hijri date with your local calendar. If it differs by a day, change **Date correction** in the Hijri tab.
 
 For an accurate compass, hold the phone flat and keep it away from metal and magnets.
 
@@ -84,6 +88,8 @@ For an accurate compass, hold the phone flat and keep it away from metal and mag
 Requires Android 8.0 or later on the phone, and JDK 17 or later with Android SDK 36 on the computer.
 
 ```bash
+git clone https://github.com/fikrymaulana/prayer-times.git
+cd prayer-times
 ./gradlew testDebugUnitTest assembleRelease
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
