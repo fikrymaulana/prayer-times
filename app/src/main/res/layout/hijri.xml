@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/screen_hijri"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="8dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingVertical="8dp">
+
+            <ImageView
+                android:id="@+id/hijri_previous"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/previous_month"
+                android:focusable="true"
+                android:scaleType="center"
+                android:src="@drawable/ic_previous"
+                android:tint="@color/accent" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityLiveRegion="polite"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/hijri_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/barlow_medium"
+                    android:gravity="center"
+                    android:textColor="@color/ink"
+                    android:textSize="24sp" />
+
+                <TextView
+                    android:id="@+id/hijri_range"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:textColor="@color/muted"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/hijri_next"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/next_month"
+                android:focusable="true"
+                android:scaleType="center"
+                android:src="@drawable/ic_next"
+                android:tint="@color/accent" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="noHideDescendants"
+            android:orientation="horizontal"
+            android:paddingBottom="4dp">
+
+            <TextView
+                style="@style/Weekday"
+                android:text="@string/sun_short" />
+            <TextView
+                style="@style/Weekday"
+                android:text="@string/mon_short" />
+            <TextView
+                style="@style/Weekday"
+                android:text="@string/tue_short" />
+            <TextView
+                style="@style/Weekday"
+                android:text="@string/wed_short" />
+            <TextView
+                style="@style/Weekday"
+                android:text="@string/thu_short" />
+            <TextView
+                style="@style/Weekday"
+                android:text="@string/fri_short" />
+            <TextView
+                style="@style/Weekday"
+                android:text="@string/sat_short" />
+        </LinearLayout>
+
+        <GridLayout
+            android:id="@+id/hijri_grid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="7" />
+
+        <LinearLayout
+            android:id="@+id/hijri_events"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="vertical" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="0dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/date_correction"
+                android:textColor="@color/muted"
+                android:textSize="16sp" />
+
+            <ImageView
+                android:id="@+id/correction_minus"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/correction_back"
+                android:focusable="true"
+                android:scaleType="center"
+                android:src="@drawable/ic_minus"
+                android:tint="@color/accent" />
+
+            <TextView
+                android:id="@+id/correction_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:gravity="center"
+                android:minWidth="52dp"
+                android:textColor="@color/ink"
+                android:textSize="16sp" />
+
+            <ImageView
+                android:id="@+id/correction_plus"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/correction_forward"
+                android:focusable="true"
+                android:scaleType="center"
+                android:src="@drawable/ic_plus"
+                android:tint="@color/accent" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

@@ -27,7 +27,7 @@ class CompassView(context: Context, attrs: AttributeSet?) : View(context, attrs)
     private val gold = context.getColor(R.color.sun)
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; textSize = 18 * dp }
+    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; textSize = 20 * dp; typeface = context.resources.getFont(R.font.barlow_medium) }
     private val shape = Path()
 
     override fun onDraw(canvas: Canvas) {

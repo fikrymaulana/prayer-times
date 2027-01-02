@@ -6,7 +6,6 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
-import android.graphics.Typeface
 import android.hardware.GeomagneticField
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -45,6 +44,7 @@ class MainActivity : Activity(), SensorEventListener {
     private val tick = object : Runnable {
         override fun run() {
             renderTimes()
+            if (tab == Tab.HIJRI) hijri.render()
             handler.postDelayed(this, 60_000 - System.currentTimeMillis() % 60_000)
         }
     }
@@ -56,13 +56,17 @@ class MainActivity : Activity(), SensorEventListener {
     private val compassText by lazy { findViewById<TextView>(R.id.compass_text) }
     private val compassHint by lazy { findViewById<TextView>(R.id.compass_hint) }
 
+    private val regular by lazy { resources.getFont(R.font.barlow_regular) }
+    private val medium by lazy { resources.getFont(R.font.barlow_medium) }
+
     private var place: Place? = null
     private var declination = 0f
     private var headingX = 0.0
     private var headingY = 0.0
     private var locating = false
     private var resumed = false
-    private var onQibla = false
+    private var tab = Tab.PRAYER
+    private lateinit var hijri: HijriScreen
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -73,9 +77,10 @@ class MainActivity : Activity(), SensorEventListener {
         findViewById<View>(R.id.refresh).setOnClickListener {
             if (hasLocationPermission()) locate() else askLocationPermission()
         }
-        findViewById<View>(R.id.tab_prayer).setOnClickListener { showTab(qibla = false) }
-        findViewById<View>(R.id.tab_qibla).setOnClickListener { showTab(qibla = true) }
-        showTab(state?.getBoolean(STATE_QIBLA) ?: false)
+        hijri = HijriScreen(findViewById(R.id.screen_hijri), onCorrected = ::renderTimes)
+        Tab.entries.forEach { item -> findViewById<View>(item.button).setOnClickListener { showTab(item) } }
+        findViewById<View>(R.id.date_row).setOnClickListener { showTab(Tab.HIJRI) }
+        showTab(Tab.entries[state?.getInt(STATE_TAB) ?: 0])
         setPlace(Place.load(this))
 
         val missing = buildList {
@@ -117,22 +122,23 @@ class MainActivity : Activity(), SensorEventListener {
 
     override fun onSaveInstanceState(state: Bundle) {
         super.onSaveInstanceState(state)
-        state.putBoolean(STATE_QIBLA, onQibla)
+        state.putInt(STATE_TAB, tab.ordinal)
     }
 
-    private fun showTab(qibla: Boolean) {
-        onQibla = qibla
-        findViewById<View>(R.id.screen_prayer).visibility = if (qibla) View.GONE else View.VISIBLE
-        findViewById<View>(R.id.screen_qibla).visibility = if (qibla) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.tab_prayer).isSelected = !qibla
-        findViewById<View>(R.id.tab_qibla).isSelected = qibla
+    private fun showTab(value: Tab) {
+        tab = value
+        Tab.entries.forEach {
+            findViewById<View>(it.screen).visibility = if (it == value) View.VISIBLE else View.GONE
+            findViewById<View>(it.button).isSelected = it == value
+        }
+        if (value == Tab.HIJRI) hijri.showCurrentMonth()
         updateSensor()
     }
 
     /** Sensor kompas hanya menyala saat layar kiblat terlihat. */
     private fun updateSensor() {
         sensors.unregisterListener(this)
-        if (resumed && onQibla) {
+        if (resumed && tab == Tab.QIBLA) {
             headingX = 0.0
             headingY = 0.0
             rotation?.let { sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_UI) }
@@ -248,7 +254,13 @@ class MainActivity : Activity(), SensorEventListener {
         val list = findViewById<LinearLayout>(R.id.times)
         val today = LocalDate.now()
         fun timesOn(date: LocalDate) = p?.let { PrayerCalculator.timesFor(date, it.lat, it.lon) }.orEmpty()
-        findViewById<SunArcView>(R.id.arc).show(timesOn(today), now)
+        val todayTimes = timesOn(today)
+        findViewById<SunArcView>(R.id.arc).show(todayTimes, now)
+
+        // Hari Hijriyah berganti saat Maghrib.
+        val afterMaghrib = todayTimes.any { it.prayer == Prayer.MAGHRIB && it.millis <= now }
+        val hijriToday = HijriCalendar.on(today.plusDays(if (afterMaghrib) 1 else 0), HijriCorrection.get(this)).label
+        findViewById<TextView>(R.id.hijri_date).text = hijriToday
 
         // Setelah Isya daftar beralih ke jadwal besok.
         val date = next?.let { Instant.ofEpochMilli(it.millis).atZone(ZoneId.systemDefault()).toLocalDate() } ?: today
@@ -257,6 +269,8 @@ class MainActivity : Activity(), SensorEventListener {
             getString(if (date == today) R.string.today else R.string.tomorrow),
             date.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH)),
         ).joinToString(", ")
+        findViewById<View>(R.id.date_row).contentDescription =
+            listOf(hijriToday, findViewById<TextView>(R.id.date).text, getString(R.string.open_hijri)).joinToString(". ")
         val extras = p?.let { PrayerCalculator.extrasFor(date, it.lat, it.lon) }.orEmpty()
         val rows = (times.map { Row(it.prayer.label, it.millis, isNext = it == next) } +
             extras.map { Row(it.extra.label, it.millis, extra = it.extra) }).sortedBy { it.millis }
@@ -280,10 +294,10 @@ class MainActivity : Activity(), SensorEventListener {
                 text = value
                 textSize = size
                 setTextColor(color)
-                typeface = if (item.isNext) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                typeface = if (item.isNext) medium else regular
             }
-            fill(R.id.name, item.label, if (item.extra != null) 16f else 18f)
-            fill(R.id.time, Notifier.clock(item.millis), if (item.extra != null) 16f else 20f)
+            fill(R.id.name, item.label, if (item.extra != null) 18f else 20f)
+            fill(R.id.time, Notifier.clock(item.millis), if (item.extra != null) 18f else 22f)
             renderBell(row, item, color, item.extra in reminders)
         }
     }
@@ -397,5 +411,11 @@ class MainActivity : Activity(), SensorEventListener {
 
     // endregion
 
-    private companion object { const val STATE_QIBLA = "qibla" }
+    private enum class Tab(val button: Int, val screen: Int) {
+        PRAYER(R.id.tab_prayer, R.id.screen_prayer),
+        HIJRI(R.id.tab_hijri, R.id.screen_hijri),
+        QIBLA(R.id.tab_qibla, R.id.screen_qibla),
+    }
+
+    private companion object { const val STATE_TAB = "tab" }
 }

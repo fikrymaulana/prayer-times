@@ -12,11 +12,11 @@
         android:id="@+id/compass_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="sans-serif-medium"
+        android:fontFamily="@font/barlow_medium"
         android:gravity="center"
         android:paddingHorizontal="24dp"
         android:textColor="@color/ink"
-        android:textSize="32sp" />
+        android:textSize="34sp" />
 
     <TextView
         android:id="@+id/qibla_detail"
@@ -26,7 +26,7 @@
         android:gravity="center"
         android:paddingHorizontal="24dp"
         android:textColor="@color/muted"
-        android:textSize="16sp" />
+        android:textSize="18sp" />
 
     <id.jadwalshalat.CompassView
         android:id="@+id/compass"
@@ -44,5 +44,5 @@
         android:paddingHorizontal="32dp"
         android:text="@string/hold_flat"
         android:textColor="@color/muted"
-        android:textSize="14sp" />
+        android:textSize="16sp" />
 </LinearLayout>

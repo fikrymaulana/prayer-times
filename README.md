@@ -1,10 +1,10 @@
 # Prayer times
 
-An Android app that does two things: reminds you of the five daily prayers and points you to the qibla. It has no ads, no account, and no other features.
+An Android app that reminds you of the five daily prayers, shows the Hijri date, and points you to the qibla. It has no ads, no account, and no other features.
 
-| Prayer times | Finding the qibla | Facing the qibla |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/prayer-times.png" width="240" alt="Prayer times screen showing Asr as the next prayer, a countdown, and the day's times from Tahajud to Isha"> | <img src="docs/screenshots/qibla.png" width="240" alt="Qibla screen with a compass and the instruction Turn left 35 degrees"> | <img src="docs/screenshots/qibla-facing.png" width="240" alt="Qibla screen with a green compass and the message Facing the qibla"> |
+| Prayer times | Hijri calendar | Finding the qibla | Facing the qibla |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/prayer-times.png" width="180" alt="Prayer times screen showing Asr as the next prayer, a countdown, and the day's times from Tahajud to Isha"> | <img src="docs/screenshots/hijri.png" width="180" alt="Hijri calendar for Rajab 1448 with today marked and three upcoming dates"> | <img src="docs/screenshots/qibla.png" width="180" alt="Qibla screen with a compass and the instruction Turn left 36 degrees"> | <img src="docs/screenshots/qibla-facing.png" width="180" alt="Qibla screen with a green compass and the message Facing the qibla"> |
 
 ## Features
 
@@ -14,6 +14,7 @@ An Android app that does two things: reminds you of the five daily prayers and p
 - Lists Fajr, Dhuhr, Asr, Maghrib, and Isha for today. After Isha, the list switches to tomorrow.
 - Also lists Tahajud, Imsak, and Dhuha, in a different color because they are not obligatory prayer times.
 - Draws the sun's path for the day, with a dot for each prayer.
+- Shows the Hijri date, which changes at Maghrib. Tap it to open the calendar.
 
 ### Reminders
 
@@ -33,6 +34,12 @@ An Android app that does two things: reminds you of the five daily prayers and p
 - Both move to the next prayer by themselves. Tap a widget to open the app.
 
 To add one, touch and hold an empty area of the home screen, choose **Widgets**, then **Prayer times**.
+
+### Hijri calendar
+
+- Shows one Hijri month, with the Gregorian date under each day. Swipe or tap the arrows to change month.
+- Highlights important days and lists the next three. Dates that depend on an official announcement, such as the start of Ramadan, are marked as estimated.
+- **Date correction** moves the Hijri date back or forward by one day to match your local announcement.
 
 ### Qibla
 
@@ -57,6 +64,8 @@ Times are calculated on the phone. Prayer times use the criteria of Kemenag, Ind
 | Tahajud | Start of the last third of the night, from Maghrib to Fajr |
 
 Results can differ by a minute or so from other apps or a local mosque's schedule.
+
+Hijri dates use Android's built-in Umm al-Qura calendar from Saudi Arabia. It can differ by a day from the dates set by Kemenag.
 
 ## Location
 
@@ -97,7 +106,8 @@ The app is written in Kotlin with no runtime libraries. The code is in `app/src/
 | `Scheduler.kt`, `Receivers.kt` | Schedule each reminder and handle restarts |
 | `Notifier.kt` | Banner and vibration |
 | `PrayerWidget.kt`, `NextPrayerWidget.kt` | Home screen widgets |
-| `MainActivity.kt` | Both screens, location, and compass sensor |
+| `HijriCalendar.kt`, `HijriScreen.kt` | Hijri dates and the calendar screen |
+| `MainActivity.kt` | Navigation, prayer times, location, and compass sensor |
 | `SunArcView.kt`, `CompassView.kt` | Sun path and compass drawings |
 | `Place.kt` | Saved location |
 
@@ -108,3 +118,5 @@ Copyright 2026 Fikry Maulana. Licensed under the [PolyForm Noncommercial License
 You may use, change, and share this app for personal and other noncommercial purposes. Commercial use is not allowed without permission.
 
 The Gradle wrapper files (`gradlew`, `gradlew.bat`, and `gradle/wrapper`) are part of Gradle and stay under the Apache License 2.0.
+
+The Barlow font is copyright The Barlow Project Authors and is included under the [SIL Open Font License 1.1](licenses/Barlow-OFL.txt).
